@@ -17,7 +17,7 @@ return is written as `missing` — never invented.
 ## Run it (60 seconds, no dependencies — Python 3.10+ standard library only)
 
 ```bash
-git clone <this-repo> && cd exitcheck
+git clone https://github.com/Dika07899/exitcheck-coingecko-agent && cd exitcheck-coingecko-agent
 cp .env.example .env          # put your CoinGecko API key in .env
 export $(grep -v '^#' .env | xargs)
 
@@ -86,7 +86,7 @@ public.
 
 - 429/5xx from CoinGecko and Solana RPC are retried with exponential backoff.
 - Unknown mints, empty `data`, and missing fields degrade to `missing` /
-  UNVERIFIABLE — covered by `tests/test_exitcheck.py` (12 tests, no network).
+  UNVERIFIABLE — covered by `tests/test_exitcheck.py` (14 tests, no network).
 - The API key is read from the environment only; it is never written to disk,
   logs, or the memo.
 
