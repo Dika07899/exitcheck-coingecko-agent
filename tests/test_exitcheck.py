@@ -151,5 +151,22 @@ class AdversarialRoundTests(unittest.TestCase):
                 ec.main(argv)
 
 
+class UnseenVariantRegressionTests(unittest.TestCase):
+    def _pool(self, reserve):
+        return {"attributes": {"name": "X/SOL", "reserve_in_usd": str(reserve),
+                "volume_usd": {"h24": "1000"},
+                "transactions": {"h24": {"unique_traders": 100, "buys": 50, "sells": 50}}}}
+    def test_zero_or_negative_reserve_unverifiable_not_crash(self):
+        for r in (0, -5000):
+            verdict, _ = ec.score(ec.analyse_pool(self._pool(r)), {}, 1000)
+            self.assertEqual(verdict, "UNVERIFIABLE")
+    def test_nan_inf_never_exitable(self):
+        for r in ("nan", "inf", "-inf"):
+            verdict, _ = ec.score(ec.analyse_pool(self._pool(r)), {}, 1000)
+            self.assertEqual(verdict, "UNVERIFIABLE")
+        verdict, _ = ec.score(ec.analyse_pool(self._pool(100000)), {}, float("nan"))
+        self.assertEqual(verdict, "UNVERIFIABLE")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

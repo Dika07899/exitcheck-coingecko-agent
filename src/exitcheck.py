@@ -114,9 +114,10 @@ def _f(value):
     if value is None:
         return None
     try:
-        return float(value)
+        out = float(value)
     except (TypeError, ValueError):
         return None
+    return out if math.isfinite(out) else None
 
 
 # --------------------------------------------------------------------------- #
@@ -217,8 +218,8 @@ def analyse_pool(pool):
         "unique_traders_h24": traders,
         "buys_h24": buys,
         "sells_h24": sells,
-        "vol_per_trader": (vol24 / traders) if (vol24 and traders) else None,
-        "buy_sell_ratio": (buys / sells) if (buys is not None and sells) else None,
+        "vol_per_trader": (vol24 / traders) if (vol24 and vol24 > 0 and traders and traders > 0) else None,
+        "buy_sell_ratio": (buys / sells) if (buys is not None and buys >= 0 and sells and sells > 0) else None,
         "exit_capacity_5pct": exit_capacity_usd(reserve, 0.05),
         "exit_capacity_10pct": exit_capacity_usd(reserve, 0.10),
     }
@@ -228,7 +229,7 @@ def score(metrics, authorities, position_usd):
     """Stated, checkable rules. Returns (verdict, [flags])."""
     flags = []
     reserve = metrics.get("reserve_usd")
-    if reserve is None:
+    if reserve is None or reserve <= 0 or not math.isfinite(position_usd) or position_usd <= 0:
         flags.append("Pool reserve missing from API response — exit size cannot be verified.")
         return "UNVERIFIABLE", flags
     cap5 = metrics["exit_capacity_5pct"]
@@ -331,7 +332,7 @@ def main(argv=None):
     ap.add_argument("--vault", action="store_true",
                     help="author-only: read the key from Muse Secure Vault")
     args = ap.parse_args(argv)
-    if args.position <= 0:
+    if not math.isfinite(args.position) or args.position <= 0:
         ap.error("--position must be positive")
     if args.scan_trending is not None and not (1 <= args.scan_trending <= 20):
         ap.error("--scan-trending must be between 1 and 20")
